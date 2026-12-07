@@ -33,6 +33,11 @@ Thumbs.db
 
 # Full training set: download it, don't commit it
 /data/train.csv
+# Teacher downloaded from the Hub and students cut from it (benchmark.prune_teacher)
+/data/teacher_mmbert/
+/data/students/
+# Per-prompt teacher and student scores carry the training labels
+/benchmark/results/teacher/**/*.csv
 
 # Rebuilt locally by benchmark.make_splits
 /benchmark/splits.csv

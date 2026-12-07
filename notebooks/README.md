@@ -6,6 +6,9 @@
 | `explore_classifiers.py` | Linear classifiers on one word + character TF-IDF representation. |
 | `explore_vectorizers.py` | TF-IDF variants with one classifier, `LinearSVC(C=0.5)`. |
 | `explore_ensemble.py` | TF-IDF combined with frozen multilingual MiniLM embeddings. |
+| `kaggle_teacher.ipynb` | Fine-tunes multilingual encoders end to end on a Kaggle GPU with `benchmark/teacher.py`: accuracy ceiling and out-of-fold soft labels for distillation. |
+| `kaggle_distill.ipynb` | Distils the mmBERT teacher (`Potivert/mmbert-safety`, trained on folds 1-4) into smaller students, scored on fold 0 only, then trains the chosen one on every row. |
+| `explore_distill.py` | Bag-of-words students (TF-IDF, static embeddings) with and without the teacher's soft labels: distillation gains them nothing (fold 0, 0.836 at best). |
 
 The scripts use the benchmark's 5 CV folds and never read the holdout. They are quicker than one recipe per idea, but they don't save results: write a recipe for an idea worth keeping.
 
