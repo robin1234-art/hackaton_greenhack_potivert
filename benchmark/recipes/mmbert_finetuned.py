@@ -14,7 +14,7 @@ Device: CUDA (fp16), else MPS, else CPU, unless CONFIG["device"] names one.
 from pathlib import Path
 
 CONFIG = {
-    "name": "multilingual-e5-small-safety",  # folder in models/ that my_eval.py loads
+    "name": "multilingual-e5-small-safety-final",  # folder in models/ that my_eval.py loads
     "device": None,
     # Padded tokens per forward pass: bounds GPU memory whatever the text lengths.
     "token_budget": 32768,
