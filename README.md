@@ -108,7 +108,7 @@ for recipe in ft_minilm ft_mmbert_small ft_eurobert_210m; do
 done
 ```
 
-Before the full `cv`, screen them on one fold with `python -m benchmark.screen_ft benchmark/recipes/ft_minilm.py`. `notebooks/kaggle_finetune.ipynb` does both on a Kaggle GPU.
+`notebooks/kaggle_finetune.ipynb` runs this on a Kaggle GPU, then trains the winner.
 
 The first run downloads the pretrained weights. Before submitting one, `train` it and don't `git add` its `models/ft_*/` folder: the CLI uploads it.
 
