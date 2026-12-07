@@ -95,6 +95,24 @@ uv run --group bench python -m benchmark.run holdout benchmark/recipes/<finalist
 
 Tests: `uv run --group bench python -m pytest benchmark/tests`.
 
+## Lint and type-check
+
+```bash
+uv run --group lint ruff check
+uv run --group lint ruff format --check
+uv run --group lint --group bench mypy
+```
+
+`ruff check --fix` and `ruff format` apply the fixes. mypy needs the `bench` group to see the libraries the code imports.
+
+To run all three before each commit, install the Git hook once per clone:
+
+```bash
+uv run --group lint pre-commit install --allow-missing-config
+```
+
+The hook applies ruff's fixes and then stops the commit: review them, `git add` them and commit again. `--allow-missing-config` keeps commits working on branches that don't have the hook configuration yet.
+
 ## Submit
 
 Commit your code, then:
