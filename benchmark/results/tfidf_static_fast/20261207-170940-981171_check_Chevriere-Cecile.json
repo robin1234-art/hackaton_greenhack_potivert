@@ -1,0 +1,27 @@
+{
+  "kind": "check",
+  "name": "tfidf_static_fast",
+  "author": "Chevriere Cecile",
+  "date": "2026-12-07T17:09:40+01:00",
+  "recipe": "benchmark/recipes/tfidf_static_fast.py",
+  "recipe_sha256": "5fbc0d1db38bcee3f7fb2713db5fe1af3856a0c7abd6774702dae275b41857b8",
+  "config": {
+    "name": "tfidf_static_fast",
+    "encoder": "minishlab/potion-multilingual-128M",
+    "max_length": 512,
+    "svc_C": 0.5,
+    "emb_C": 10.0,
+    "k": 15,
+    "stack_folds": 3,
+    "seed": 0
+  },
+  "git_commit": "5ca0cda",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "rows": 11500,
+  "repeats": 3,
+  "total_seconds": 6.837376917000256,
+  "energy_wh": 0.08726194069056392,
+  "co2_grams": 0.003616134822216969
+}

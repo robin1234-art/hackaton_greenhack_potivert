@@ -1,0 +1,42 @@
+{
+  "kind": "cv",
+  "name": "tfidf_static_fast",
+  "author": "Chevriere Cecile",
+  "date": "2026-12-07T17:12:33+01:00",
+  "recipe": "benchmark/recipes/tfidf_static_fast.py",
+  "recipe_sha256": "5fbc0d1db38bcee3f7fb2713db5fe1af3856a0c7abd6774702dae275b41857b8",
+  "config": {
+    "name": "tfidf_static_fast",
+    "encoder": "minishlab/potion-multilingual-128M",
+    "max_length": 512,
+    "svc_C": 0.5,
+    "emb_C": 10.0,
+    "k": 15,
+    "stack_folds": 3,
+    "seed": 0
+  },
+  "git_commit": "5ca0cda",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.844215376256452,
+  "accuracy_std": 0.00399313366463958,
+  "accuracy_per_fold": [
+    0.8384444444444444,
+    0.8417777777777777,
+    0.848,
+    0.8459657701711492,
+    0.8468888888888889
+  ],
+  "accuracy_per_language": {
+    "de": 0.7297297297297297,
+    "en": 0.8684019031626085,
+    "es": 0.7807203389830508,
+    "fr": 0.7478448275862069,
+    "it": 0.7612761276127613,
+    "nl": 0.7349137931034483
+  },
+  "false_positive_rate": 0.1555693839452396,
+  "false_negative_rate": 0.156,
+  "predict_seconds_per_1000": 0.5553111545846453
+}
