@@ -1,0 +1,44 @@
+{
+  "kind": "cv",
+  "name": "knn_finetuned",
+  "author": "Robin",
+  "date": "2026-12-07T13:56:56+01:00",
+  "recipe": "benchmark/recipes/knn_finetuned.py",
+  "recipe_sha256": "62412f2fd988129229cda12435573f8a390170d424f3d55aa8396a757c96aac5",
+  "config": {
+    "name": "knn_finetuned",
+    "model_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "k": 15,
+    "weighted": true,
+    "threshold": 0.5,
+    "max_seq_length": 256,
+    "finetune_epochs": 1,
+    "finetune_lr": 2e-05,
+    "finetune_batch_size": 64,
+    "finetune_warmup_ratio": 0.1,
+    "finetune_max_seq_length": 128,
+    "seed": 42
+  },
+  "git_commit": "98ef9e8",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.7847011138277642,
+  "accuracy_std": 0.006685413638388572,
+  "accuracy_per_fold": [
+    0.7864444444444444,
+    0.7926666666666666,
+    0.7815555555555556,
+    0.7750611246943765,
+    0.7877777777777778
+  ],
+  "accuracy_per_language": {
+    "de": 0.7481081081081081,
+    "en": 0.7935068569829276,
+    "es": 0.7574152542372882,
+    "fr": 0.7575431034482759,
+    "it": 0.7392739273927392,
+    "nl": 0.7510775862068966
+  },
+  "predict_seconds_per_1000": 3.635793194497396
+}
