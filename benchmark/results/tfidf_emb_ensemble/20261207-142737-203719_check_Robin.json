@@ -1,0 +1,28 @@
+{
+  "kind": "check",
+  "name": "tfidf_emb_ensemble",
+  "author": "Robin",
+  "date": "2026-12-07T14:27:37+01:00",
+  "recipe": "benchmark/recipes/tfidf_emb_ensemble.py",
+  "recipe_sha256": "8e646f1b9f5f009d534d57cbf2e4ce6c7a9a18541eb39f737b4919752b0d7697",
+  "config": {
+    "name": "tfidf_emb_ensemble",
+    "encoder": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "max_seq_length": 256,
+    "batch_size": 64,
+    "svc_C": 0.5,
+    "emb_C": 10.0,
+    "k": 15,
+    "stack_folds": 3,
+    "seed": 0
+  },
+  "git_commit": "2130563",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "rows": 11500,
+  "repeats": 3,
+  "total_seconds": 41.6675814170012,
+  "energy_wh": 0.1932783771162814,
+  "co2_grams": 0.008009455947698701
+}
