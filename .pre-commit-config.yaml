@@ -1,0 +1,22 @@
+# Local hooks run the tools through uv, so uv.lock is the only place
+# that pins their versions.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked --group lint ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked --group lint ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: mypy
+        name: mypy
+        # Whole project: a change in one file can break the types of another.
+        entry: uv run --locked --group lint --group bench mypy
+        language: system
+        files: '(\.pyi?|^pyproject\.toml|^uv\.lock)$'
+        pass_filenames: false

@@ -15,6 +15,7 @@ bench = [
 ]
 lint = [
     "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
     "ruff>=0.17.6",
 ]
 
