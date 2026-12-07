@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "api_url": "https://api.greenaihack.org",
+  "event_id": "centralesupelec-2026",
+  "team_id": "0d865eee-4328-421f-85d3-543d889f57ee",
+  "team_name": "potivert",
+  "team_slug": "potivert",
+  "submission_remote": "greenaihack",
+  "dvc_remote": "greenaihack",
+  "defaults": {
+    "script": "my_eval.py",
+    "models": []
+  }
+}

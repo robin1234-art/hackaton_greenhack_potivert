@@ -1,0 +1,8 @@
+
+[remote "greenaihack"]
+    url = s3://potivert-0d865eee-4328-421f-85d3-543d889f57ee/models
+    endpointurl = https://s3.fr-par.scw.cloud
+    region = fr-par
+
+[core]
+    remote = greenaihack
