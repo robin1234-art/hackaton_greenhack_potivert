@@ -1,0 +1,7 @@
+{
+  "train_sha256": "a56223df57efe0f321ae17492df27cbf6f08138d8664075dd89cd2d1256e5e20",
+  "seed": 42,
+  "folds": 5,
+  "similarity": 0.7,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830"
+}

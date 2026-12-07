@@ -34,6 +34,9 @@ Thumbs.db
 # Full training set: download it, don't commit it
 /data/train.csv
 
+# Rebuilt locally by benchmark.make_splits
+/benchmark/splits.csv
+
 # Outputs of local runs
 /predictions.json
 emissions.csv
