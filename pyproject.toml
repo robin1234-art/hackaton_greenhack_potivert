@@ -13,7 +13,9 @@ package = false
 
 [dependency-groups]
 bench = [
+    "accelerate>=1.16.0",
     "codecarbon>=3.3.3",
+    "datasets>=5.2.0",
     "py3langid>=0.4.0",
     "pytest>=9.2.0",
 ]
@@ -42,5 +44,5 @@ warn_redundant_casts = true
 
 [[tool.mypy.overrides]]
 # These libraries ship no type information.
-module = ["py3langid.*", "scipy.*", "sklearn.*"]
+module = ["datasets.*", "py3langid.*", "scipy.*", "sklearn.*"]
 ignore_missing_imports = true

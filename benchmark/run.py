@@ -29,8 +29,9 @@ from benchmark.data import ROOT, load_rows, meta, sha256
 
 RESULTS = ROOT / "results"
 MODELS = ROOT.parent / "models"
-# GWP_ref in grams of CO2e, to copy from the official leaderboard (check its unit).
-CO2_REF_GRAMS: float | None = None
+# GWP_ref in grams of CO2e. Deduced from the official leaderboard, where
+# 1 - impact score equals the GWP in grams on every row.
+CO2_REF_GRAMS = 1.0
 
 
 def load_recipe(path):
@@ -178,7 +179,7 @@ def print_checks(records, current):
     for r in (r for r in records if r["kind"] == "check"):
         cv = accuracies.get(key(r))
         score = None
-        if cv is not None and CO2_REF_GRAMS is not None:
+        if cv is not None:
             score = estimated_score(cv, r["co2_grams"], CO2_REF_GRAMS)
         lines.append((score, cv, r))
     if not lines:
@@ -198,8 +199,10 @@ def print_checks(records, current):
             f"{r['co2_grams']:9.5f}  {r['energy_wh']:8.4f}  {r['total_seconds']:8.2f}  "
             f"{r['name']} / {r['author']} / {r['machine']}"
         )
-    if CO2_REF_GRAMS is None:
-        print("No score: set CO2_REF_GRAMS in benchmark/run.py")
+    print(
+        f"score: CO2_ref = {CO2_REF_GRAMS:g} g, optimistic "
+        "(our CO2 is lower than the official one)"
+    )
 
 
 def leaderboard():
