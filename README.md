@@ -96,6 +96,20 @@ def load(config, directory): ...  # return the saved model, ready to predict
 - Load weights in `build` or `fit`, so that the recorded time covers prediction only. Times are only comparable on the same machine.
 - Add packages a recipe needs with `uv add <package>`. They go in the main dependencies, so that everyone and the evaluation can run any recipe.
 
+### Fine-tuned encoders
+
+`ft_minilm`, `ft_mmbert_small` and `ft_eurobert_210m` fine-tune a pretrained encoder end to end (`models/finetune.py`). All three use the same training settings, so their results compare the models.
+
+Train them on an NVIDIA GPU: `cv` trains each model five times, and an 8 GB Mac runs out of memory. On the GPU machine, set up the benchmark as above, then:
+
+```bash
+for recipe in ft_minilm ft_mmbert_small ft_eurobert_210m; do
+  uv run --group bench python -m benchmark.run cv benchmark/recipes/$recipe.py
+done
+```
+
+The first run downloads the pretrained weights. Before submitting one, `train` it and don't `git add` its `models/ft_*/` folder: the CLI uploads it.
+
 ### Holdout
 
 Never train, tune or analyse errors on the holdout rows. `benchmark/data.py` keeps them out of `cv`, but nothing stops you from reading them in `train.csv`: this is a team rule. Score them only for finalists, before a submission:
