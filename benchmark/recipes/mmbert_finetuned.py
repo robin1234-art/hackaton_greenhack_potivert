@@ -18,6 +18,9 @@ CONFIG = {
     "device": None,
     # Padded tokens per forward pass: bounds GPU memory whatever the text lengths.
     "token_budget": 32768,
+    # Tokens kept per prompt (its start); None keeps up to the model's 8192.
+    # Holdout: 512 costs 1 error in 2501 and ~37% of the predict time (on MPS).
+    "max_length": 512,
 }
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
@@ -56,6 +59,7 @@ class MmbertClassifier:
         # fp16 on the GPU (half the memory traffic); fp32 elsewhere, where fp16 is slow.
         dtype = torch.float16 if self.device.type == "cuda" else torch.float32
         self.budget = config["token_budget"]
+        self.max_length = config.get("max_length")
         self.tokenizer = AutoTokenizer.from_pretrained(directory)
         model = AutoModelForSequenceClassification.from_pretrained(
             directory, dtype=dtype
@@ -77,9 +81,10 @@ class MmbertClassifier:
     def predict(self, texts):
         import torch
 
-        ids = self.tokenizer(
-            list(texts), truncation=True, max_length=self.tokenizer.model_max_length
-        )["input_ids"]
+        max_length = self.max_length or self.tokenizer.model_max_length
+        ids = self.tokenizer(list(texts), truncation=True, max_length=max_length)[
+            "input_ids"
+        ]
         predictions = [0] * len(ids)
         with torch.inference_mode():
             for idx in micro_batches(ids, self.budget):
