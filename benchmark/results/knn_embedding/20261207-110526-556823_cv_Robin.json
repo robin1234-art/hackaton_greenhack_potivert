@@ -1,0 +1,38 @@
+{
+  "kind": "cv",
+  "name": "knn_embedding",
+  "author": "Robin",
+  "date": "2026-12-07T11:05:26+01:00",
+  "recipe": "benchmark/recipes/knn_embedding.py",
+  "recipe_sha256": "78d03791aef257a47bf5e1a206241547b737e14169a92f511f175ece7aae77fb",
+  "config": {
+    "name": "knn_embedding",
+    "model_name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "k": 15,
+    "weighted": true,
+    "threshold": 0.5,
+    "max_seq_length": 256
+  },
+  "git_commit": "c5bc372",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.8270145069274654,
+  "accuracy_std": 0.006869261283827398,
+  "accuracy_per_fold": [
+    0.82,
+    0.8233333333333334,
+    0.8271111111111111,
+    0.8264058679706602,
+    0.8382222222222222
+  ],
+  "accuracy_per_language": {
+    "de": 0.7816216216216216,
+    "en": 0.8417576266442766,
+    "es": 0.777542372881356,
+    "fr": 0.7607758620689655,
+    "it": 0.77007700770077,
+    "nl": 0.7607758620689655
+  },
+  "predict_seconds_per_1000": 2.6362696378944874
+}
