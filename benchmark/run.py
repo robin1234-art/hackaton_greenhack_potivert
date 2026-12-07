@@ -94,7 +94,9 @@ def evaluate_holdout(build, config, train, test):
 
 
 def git(*args):
-    done = subprocess.run(["git", *args], capture_output=True, text=True, cwd=ROOT)
+    done = subprocess.run(
+        ["git", *args], capture_output=True, check=False, text=True, cwd=ROOT
+    )
     return done.stdout.strip()
 
 
