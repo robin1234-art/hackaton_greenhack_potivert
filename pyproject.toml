@@ -18,6 +18,12 @@ lint = [
     "pre-commit>=4.7.0",
     "ruff>=0.17.6",
 ]
+notebook = [
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "nbconvert>=7.17.2",
+    "pandas>=3.1.2",
+]
 
 [tool.ruff.lint]
 # pycodestyle, pyflakes, import sorting, bugbear, pyupgrade, simplify
