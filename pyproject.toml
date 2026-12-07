@@ -9,6 +9,7 @@ package = false
 
 [dependency-groups]
 bench = [
+    "laya==0.5.12",
     "py3langid>=0.4.0",
     "pytest>=9.2.0",
     "scikit-learn>=1.9.1",
@@ -32,5 +33,5 @@ warn_redundant_casts = true
 
 [[tool.mypy.overrides]]
 # These libraries ship no type information.
-module = ["py3langid.*", "scipy.*", "sklearn.*"]
+module = ["laya.*", "py3langid.*", "scipy.*", "sklearn.*"]
 ignore_missing_imports = true
