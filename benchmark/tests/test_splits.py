@@ -1,10 +1,19 @@
-"""The committed splits must not leak. Needs no train.csv."""
+"""The generated splits must not leak. Skipped until splits.csv is built."""
 
 from collections import defaultdict
 
-from benchmark.data import HOLDOUT, SPLITS, read_csv
+import pytest
+
+from benchmark.data import HOLDOUT, SPLITS, meta, read_csv, sha256
+
+if not SPLITS.is_file():
+    pytest.skip("run benchmark.make_splits first", allow_module_level=True)
 
 ROWS = read_csv(SPLITS)
+
+
+def test_splits_match_the_team_hash():
+    assert sha256(SPLITS) == meta()["splits_sha256"]
 
 
 def test_every_row_is_assigned_once():

@@ -21,7 +21,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from benchmark.data import META, ROOT, SPLITS, load_rows, sha256
+from benchmark.data import ROOT, load_rows, meta, sha256
 
 RESULTS = ROOT / "results"
 
@@ -113,7 +113,7 @@ def save(kind, recipe, config, scores):
         "config": config,
         "git_commit": git("rev-parse", "--short", "HEAD"),
         "git_dirty": bool(git("status", "--porcelain")),
-        "splits_sha256": sha256(SPLITS),
+        "splits_sha256": meta()["splits_sha256"],
         "machine": f"{platform.system()} {platform.machine()}",
         **scores,
     }
@@ -132,7 +132,7 @@ def leaderboard():
     if not records:
         print("No results yet.")
         return
-    current = sha256(SPLITS)
+    current = meta()["splits_sha256"]
     for kind in ("cv", "holdout"):
         ranked = sorted(
             (r for r in records if r["kind"] == kind),
@@ -169,7 +169,7 @@ def main():
         return
     build, config = load_recipe(args.recipe)
     cv, holdout = load_rows()
-    print(f"splits: seed {json.loads(META.read_text(encoding='utf-8'))['seed']}")
+    print(f"splits: seed {meta()['seed']}")
     if args.command == "cv":
         scores = cross_validate(build, config, cv)
     else:

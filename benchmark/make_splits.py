@@ -1,6 +1,8 @@
 """Build splits.csv: 10 % holdout, then 5 folds on the remaining 90 %.
 
-Run once. Changing splits.csv makes earlier results incomparable.
+Run once per clone. The result must match the hash in splits.meta.json: other
+splits would make results incomparable. To change them on purpose, delete
+splits.meta.json first.
 
 Both cuts are stratified on label x language, and near-duplicate texts always
 land on the same side.
@@ -16,7 +18,7 @@ from scipy.sparse.csgraph import connected_components
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.model_selection import StratifiedGroupKFold
 
-from benchmark.data import HOLDOUT, META, SPLITS, TRAIN, read_csv, sha256
+from benchmark.data import HOLDOUT, META, SPLITS, TRAIN, meta, read_csv, sha256
 
 SEED = 42
 FOLDS = 5
@@ -72,13 +74,17 @@ def main():
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["id", "lang", "group", "split"])
         writer.writerows(zip((row["id"] for row in rows), langs, groups, split))
-    meta = {
+    built = {
         "train_sha256": sha256(TRAIN),
         "seed": SEED,
         "folds": FOLDS,
         "similarity": SIMILARITY,
+        "splits_sha256": sha256(SPLITS),
     }
-    META.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    if not META.is_file():
+        META.write_text(json.dumps(built, indent=2) + "\n", encoding="utf-8")
+    elif built != meta():
+        raise SystemExit("These splits differ from the team's: see splits.meta.json")
 
 
 if __name__ == "__main__":

@@ -57,6 +57,7 @@ The script reads `data/sample.csv` and writes `predictions.json` with one label 
 ```bash
 uv sync --group bench
 curl -o data/train.csv https://greenaihack-datasets.s3.fr-par.scw.cloud/llm-safety/v1/train.csv
+uv run --group bench python -m benchmark.make_splits
 ```
 
 ```bash
@@ -64,7 +65,7 @@ uv run --group bench python -m benchmark.run cv benchmark/recipes/tfidf_logreg.p
 uv run --group bench python -m benchmark.run leaderboard
 ```
 
-`benchmark/splits.csv` sets 10 % of the training set aside (holdout) and cuts the other 90 % into 5 folds (seed 42). Both cuts are stratified on label and detected language, and near-duplicate prompts stay together. Don't regenerate it: earlier results would no longer be comparable.
+`benchmark/splits.csv` sets 10 % of the training set aside (holdout) and cuts the other 90 % into 5 folds (seed 42). Both cuts are stratified on label and detected language, and near-duplicate prompts stay together. The file is not in Git: `make_splits` rebuilds it and fails if the result differs from the team's, whose hash is in `benchmark/splits.meta.json`.
 
 ### Add a recipe
 
