@@ -125,7 +125,7 @@ uv run --group bench python -m benchmark.run check
 
 `check` first runs `my_eval.py` in a fresh environment, to catch a package missing from the main dependencies. It then runs it offline on 11,500 unlabelled prompts and measures the whole script (imports, loading, prediction) with CodeCarbon, using the French electricity mix, and keeps the median of 3 runs. Commit the result file to share it; `leaderboard` lists them.
 
-`leaderboard` also estimates the ranking score, `accuracy × max(0, 1 − CO2 / CO2_ref)`, from the latest `cv` accuracy of the same config and the `check` CO2. Set `CO2_REF_GRAMS` in `benchmark/run.py` to the reference shown on the official leaderboard.
+`leaderboard` also estimates the ranking score, `accuracy × max(0, 1 − CO2 / CO2_ref)`, from the latest `cv` accuracy of the same config and the `check` CO2. The reference is 1 g CO2e (`CO2_REF_GRAMS` in `benchmark/run.py`), deduced from the official leaderboard. The estimate is optimistic: `check` leaves out the embodied impact and runs on another machine.
 
 The numbers compare approaches on one machine. They are not the official ones: the evaluation uses another machine and adds the embodied impact of its hardware.
 
