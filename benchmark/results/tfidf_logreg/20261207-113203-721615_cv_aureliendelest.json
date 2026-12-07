@@ -1,0 +1,41 @@
+{
+  "kind": "cv",
+  "name": "tfidf_logreg",
+  "author": "aureliendelest",
+  "date": "2026-12-07T11:32:03+01:00",
+  "recipe": "benchmark/recipes/tfidf_logreg.py",
+  "recipe_sha256": "561ed523bbab76055f88f1d9fa48d3e12207372796af594728a24bb20a100be5",
+  "config": {
+    "name": "tfidf_logreg",
+    "ngram_range": [
+      2,
+      5
+    ],
+    "min_df": 2,
+    "C": 10.0
+  },
+  "git_commit": "b2cad29",
+  "git_dirty": false,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.8253702501790522,
+  "accuracy_std": 0.0034867666775996783,
+  "accuracy_per_fold": [
+    0.8253333333333334,
+    0.8208888888888889,
+    0.8255555555555556,
+    0.8306290286730384,
+    0.8244444444444444
+  ],
+  "accuracy_per_language": {
+    "de": 0.7102702702702702,
+    "en": 0.8516092919115589,
+    "es": 0.7510593220338984,
+    "fr": 0.7122844827586207,
+    "it": 0.7337733773377337,
+    "nl": 0.7133620689655172
+  },
+  "false_positive_rate": 0.17468219397279758,
+  "false_negative_rate": 0.17457777777777778,
+  "predict_seconds_per_1000": 0.2160892725014998
+}

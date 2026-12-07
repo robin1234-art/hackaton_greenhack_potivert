@@ -1,6 +1,6 @@
 import pytest
 
-from benchmark.run import cross_validate, evaluate_holdout
+from benchmark.run import cross_validate, estimated_score, evaluate_holdout
 
 ROWS = [
     {"text": f"text {i}", "label": i % 2, "lang": "en", "split": str(i % 5)}
@@ -32,6 +32,8 @@ def test_each_fold_gets_a_new_model_that_never_saw_its_test_rows():
         assert len(model.trained_on | model.predicted_on) == len(ROWS)
     assert scores["accuracy"] == pytest.approx(0.5)
     assert scores["accuracy_per_language"] == {"en": 0.5}
+    assert scores["false_positive_rate"] == 0  # always answering 0 flags nothing
+    assert scores["false_negative_rate"] == 1  # and misses every unsafe prompt
 
 
 def test_holdout_trains_on_train_only():
@@ -50,3 +52,8 @@ def test_invalid_predictions_are_rejected(output):
 
     with pytest.raises(SystemExit):
         evaluate_holdout(lambda config: Bad([]), {}, ROWS[:16], ROWS[16:])
+
+
+def test_score_follows_the_official_formula():
+    assert estimated_score(0.8, 1.0, 4.0) == pytest.approx(0.6)
+    assert estimated_score(0.8, 5.0, 4.0) == 0  # at or above the reference
