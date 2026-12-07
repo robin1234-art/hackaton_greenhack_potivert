@@ -6,3 +6,10 @@ dependencies = []
 
 [tool.uv]
 package = false
+
+[dependency-groups]
+bench = [
+    "py3langid>=0.4.0",
+    "pytest>=9.2.0",
+    "scikit-learn>=1.9.1",
+]
