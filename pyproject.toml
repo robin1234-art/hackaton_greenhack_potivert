@@ -14,10 +14,19 @@ bench = [
     "pytest>=9.2.0",
     "scikit-learn>=1.9.1",
 ]
+hub = [
+    "huggingface-hub>=2.6.0",
+]
 lint = [
     "mypy>=2.4.1",
     "pre-commit>=4.7.0",
     "ruff>=0.17.6",
+]
+notebook = [
+    "ipykernel>=7.4.0",
+    "nbclient>=0.11.0",
+    "torch>=2.15.0",
+    "transformers>=5.26.0",
 ]
 
 [tool.ruff.lint]
