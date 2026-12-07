@@ -1,0 +1,26 @@
+{
+  "kind": "check",
+  "name": "tfidf_logreg",
+  "author": "aureliendelest",
+  "date": "2026-12-07T11:32:46+01:00",
+  "recipe": "benchmark/recipes/tfidf_logreg.py",
+  "recipe_sha256": "561ed523bbab76055f88f1d9fa48d3e12207372796af594728a24bb20a100be5",
+  "config": {
+    "name": "tfidf_logreg",
+    "ngram_range": [
+      2,
+      5
+    ],
+    "min_df": 2,
+    "C": 10.0
+  },
+  "git_commit": "b2cad29",
+  "git_dirty": false,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "rows": 11500,
+  "repeats": 3,
+  "total_seconds": 3.5194340420130175,
+  "energy_wh": 0.012603233811730874,
+  "co2_grams": 0.0005222780091581274
+}

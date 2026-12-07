@@ -1,7 +1,7 @@
 """kNN on sentence-transformers embeddings: majority vote of the k nearest
 training prompts (cosine similarity). See models/train_emmbeding.py."""
 
-from models.train_emmbeding import train
+from models.train_emmbeding import KnnEmbeddingClassifier, train
 
 CONFIG = {
     "name": "knn_embedding",
@@ -30,3 +30,11 @@ class KnnRecipe:
 
 def build(config):
     return KnnRecipe(config)
+
+
+def save(model, directory):
+    model.clf.save(directory)  # encoder and index, so loading works offline
+
+
+def load(config, directory):
+    return KnnEmbeddingClassifier.load(directory)

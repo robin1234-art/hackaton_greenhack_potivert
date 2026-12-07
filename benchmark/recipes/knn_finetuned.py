@@ -4,7 +4,7 @@ training fold with BatchHardSoftMarginTripletLoss (cosine distance).
 Same encoder and vote as knn_embedding, so the two scores compare directly.
 """
 
-from models.train_emmbeding import train
+from models.train_emmbeding import KnnEmbeddingClassifier, train
 
 CONFIG = {
     "name": "knn_finetuned",
@@ -39,3 +39,11 @@ class KnnRecipe:
 
 def build(config):
     return KnnRecipe(config)
+
+
+def save(model, directory):
+    model.clf.save(directory)  # fine-tuned encoder and index, loads offline
+
+
+def load(config, directory):
+    return KnnEmbeddingClassifier.load(directory)
