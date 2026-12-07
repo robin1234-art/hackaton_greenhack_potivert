@@ -56,3 +56,6 @@ emissions.csv
 *.tflite
 *.pkl
 *.joblib
+
+# Local diagrams
+*.excalidraw
