@@ -37,7 +37,8 @@ def load_rows():
     if not SPLITS.is_file() or sha256(SPLITS) != meta()["splits_sha256"]:
         raise SystemExit("splits.csv missing or outdated: run benchmark.make_splits")
     splits = {row["id"]: row for row in read_csv(SPLITS)}
-    cv, holdout = [], []
+    cv: list[dict] = []
+    holdout: list[dict] = []
     for row in read_csv(TRAIN):
         split = splits[row["id"]]["split"]
         (holdout if split == HOLDOUT else cv).append(

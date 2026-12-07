@@ -67,13 +67,15 @@ def main():
     texts = [row["text"] for row in rows]
     langs = detect_languages(texts)
     groups = near_duplicate_groups(texts)
-    strata = [f"{row['label']}_{lang}" for row, lang in zip(rows, langs)]
+    strata = [f"{row['label']}_{lang}" for row, lang in zip(rows, langs, strict=True)]
     split = assign_splits(strata, groups)
 
     with SPLITS.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(["id", "lang", "group", "split"])
-        writer.writerows(zip((row["id"] for row in rows), langs, groups, split))
+        writer.writerows(
+            zip((row["id"] for row in rows), langs, groups, split, strict=True)
+        )
     built = {
         "train_sha256": sha256(TRAIN),
         "seed": SEED,

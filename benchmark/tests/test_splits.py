@@ -29,7 +29,7 @@ def test_near_duplicates_share_a_split():
 
 
 def test_holdout_is_a_tenth_and_folds_are_even():
-    sizes = defaultdict(int)
+    sizes: dict[str, int] = defaultdict(int)
     for row in ROWS:
         sizes[row["split"]] += 1
     assert abs(sizes.pop(HOLDOUT) - 2500) <= 25

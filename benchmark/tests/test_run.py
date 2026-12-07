@@ -23,7 +23,7 @@ class Spy:
 
 
 def test_each_fold_gets_a_new_model_that_never_saw_its_test_rows():
-    models = []
+    models: list[Spy] = []
     scores = cross_validate(lambda config: Spy(models), {}, ROWS)
 
     assert len(models) == 5
@@ -35,7 +35,7 @@ def test_each_fold_gets_a_new_model_that_never_saw_its_test_rows():
 
 
 def test_holdout_trains_on_train_only():
-    models = []
+    models: list[Spy] = []
     evaluate_holdout(lambda config: Spy(models), {}, ROWS[:16], ROWS[16:])
 
     assert models[0].trained_on == {row["text"] for row in ROWS[:16]}

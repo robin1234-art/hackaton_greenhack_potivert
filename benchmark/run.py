@@ -31,6 +31,8 @@ def load_recipe(path):
     if not path.is_file():
         raise SystemExit(f"{path} not found")
     spec = importlib.util.spec_from_file_location(path.stem, path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"{path} is not a Python file")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     config = module.CONFIG
@@ -54,14 +56,16 @@ def train_and_predict(build, config, train, test):
 
 
 def accuracy(rows, predictions):
-    return sum(row["label"] == p for row, p in zip(rows, predictions)) / len(rows)
+    return sum(
+        row["label"] == p for row, p in zip(rows, predictions, strict=True)
+    ) / len(rows)
 
 
 def accuracy_by_language(rows, predictions):
-    pairs = {}
-    for row, prediction in zip(rows, predictions):
+    pairs: dict[str, list] = {}
+    for row, prediction in zip(rows, predictions, strict=True):
         pairs.setdefault(row["lang"], []).append((row, prediction))
-    return {lang: accuracy(*zip(*pairs[lang])) for lang in sorted(pairs)}
+    return {lang: accuracy(*zip(*pairs[lang], strict=True)) for lang in sorted(pairs)}
 
 
 def cross_validate(build, config, rows):
