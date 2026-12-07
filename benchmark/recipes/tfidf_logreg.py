@@ -1,5 +1,7 @@
 """Baseline: character n-gram TF-IDF and logistic regression, CPU only."""
 
+import pickle
+
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
@@ -18,3 +20,14 @@ def build(config):
         ),
         LogisticRegression(C=config["C"], max_iter=1000),
     )
+
+
+def save(model, directory):
+    with (directory / "model.pkl").open("wb") as file:
+        pickle.dump(model, file)
+
+
+def load(config, directory):
+    # Only ever load a file that save() wrote: unpickling can run any code.
+    with (directory / "model.pkl").open("rb") as file:
+        return pickle.load(file)

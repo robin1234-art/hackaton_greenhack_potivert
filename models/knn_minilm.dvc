@@ -1,0 +1,6 @@
+outs:
+- md5: d7fe0cb0ef264e0e9a6b029d28c224b0.dir
+  size: 505187721
+  nfiles: 11
+  hash: md5
+  path: knn_minilm

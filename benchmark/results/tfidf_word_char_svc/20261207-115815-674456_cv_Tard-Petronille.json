@@ -1,0 +1,46 @@
+{
+  "kind": "cv",
+  "name": "tfidf_word_char_svc",
+  "author": "Tard Petronille",
+  "date": "2026-12-07T11:58:15+01:00",
+  "recipe": "benchmark/recipes/tfidf_word_char_svc.py",
+  "recipe_sha256": "f6b55219ce5dcb99ecee54dd61d6312f4ed4a7563e24bcbb07a546b6631d9646",
+  "config": {
+    "name": "tfidf_word_char_svc",
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "word_min_df": 2,
+    "char_ngram_range": [
+      2,
+      5
+    ],
+    "char_min_df": 3,
+    "C": 0.5
+  },
+  "git_commit": "260b6a0",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.8357260922180237,
+  "accuracy_std": 0.0028214368209372193,
+  "accuracy_per_fold": [
+    0.8366666666666667,
+    0.832,
+    0.8337777777777777,
+    0.8370749055345632,
+    0.8391111111111111
+  ],
+  "accuracy_per_language": {
+    "de": 0.7178378378378378,
+    "en": 0.8653232577665827,
+    "es": 0.7436440677966102,
+    "fr": 0.7165948275862069,
+    "it": 0.7304730473047305,
+    "nl": 0.6993534482758621
+  },
+  "false_positive_rate": 0.16490354698195395,
+  "false_negative_rate": 0.16364444444444445,
+  "predict_seconds_per_1000": 0.40728878318853495
+}

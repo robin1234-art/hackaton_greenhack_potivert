@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 TRAIN = ROOT.parent / "data" / "train.csv"
+SAMPLE = ROOT.parent / "data" / "sample.csv"
 SPLITS = ROOT / "splits.csv"
 META = ROOT / "splits.meta.json"
 HOLDOUT = "holdout"
