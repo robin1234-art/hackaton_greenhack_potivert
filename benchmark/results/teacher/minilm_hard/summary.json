@@ -1,0 +1,49 @@
+{
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "config": {
+    "folds": [
+      "0"
+    ],
+    "epochs": 3.0,
+    "lr": 5e-05,
+    "batch_size": 32,
+    "max_length": 128,
+    "warmup": 0.06,
+    "weight_decay": 0.01,
+    "seed": 0,
+    "fp32": false,
+    "holdout": false,
+    "save_fold": null,
+    "limit": null,
+    "distill": null,
+    "alpha": 0.5,
+    "temperature": 2.0
+  },
+  "device": "mps",
+  "folds": {
+    "0": {
+      "accuracy": {
+        "all": 0.8887,
+        "de": 0.8,
+        "en": 0.904,
+        "es": 0.8466,
+        "fr": 0.8548,
+        "it": 0.8132,
+        "nl": 0.8324
+      },
+      "seconds": 1093
+    }
+  },
+  "cv_accuracy": 0.8887,
+  "cv_std": 0.0,
+  "oof_by_lang": {
+    "all": 0.8887,
+    "de": 0.8,
+    "en": 0.904,
+    "es": 0.8466,
+    "fr": 0.8548,
+    "it": 0.8132,
+    "nl": 0.8324
+  },
+  "minutes": 18.2
+}

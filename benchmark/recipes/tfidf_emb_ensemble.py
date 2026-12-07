@@ -28,8 +28,10 @@ from sklearn.svm import LinearSVC
 CONFIG = {
     "name": "tfidf_emb_ensemble",
     "encoder": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-    "max_seq_length": 256,
-    "batch_size": 64,
+    # 5.5 % of prompts exceed 128 tokens; cutting them costs no accuracy in CV
+    # (0.8712 against 0.8702 at 256) and saves encoding time.
+    "max_seq_length": 128,
+    "batch_size": 128,
     "svc_C": 0.5,
     "emb_C": 10.0,
     "k": 15,
@@ -67,14 +69,17 @@ class BaseModels:
         self.index_y = np.asarray(y, dtype=np.float32)
 
     def knn(self, emb):
-        index = self.index.astype(np.float32)
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        index = torch.from_numpy(self.index).to(device).float()
+        index_y = torch.from_numpy(self.index_y).to(device)
+        query = torch.from_numpy(np.ascontiguousarray(emb, np.float32)).to(device)
         scores = []
-        for start in range(0, len(emb), 1024):  # bounds memory
-            sims = emb[start : start + 1024] @ index.T
-            top = np.argpartition(-sims, self.k, axis=1)[:, : self.k]
-            w = np.clip(np.take_along_axis(sims, top, axis=1), 0, None) + 1e-8
-            scores.append((self.index_y[top] * w).sum(1) / w.sum(1))
-        return np.concatenate(scores) - 0.5
+        for start in range(0, len(query), 1024):  # bounds memory
+            sims = query[start : start + 1024] @ index.T
+            top_sims, top = sims.topk(self.k, dim=1)
+            w = top_sims.clamp(min=0) + 1e-8
+            scores.append((index_y[top] * w).sum(1) / w.sum(1))
+        return torch.cat(scores).cpu().numpy() - 0.5
 
     def scores(self, texts, emb):
         """One column per base model, positive means unsafe."""
@@ -98,11 +103,12 @@ class Ensemble:
                 self.config["encoder"], device=pick_device()
             )
             self.encoder.max_seq_length = self.config["max_seq_length"]
-        return self.encoder.encode(
+        emb = self.encoder.encode(
             list(texts),
             batch_size=self.config["batch_size"],
             normalize_embeddings=True,
         )
+        return np.asarray(emb, dtype=np.float32)
 
     def fit(self, texts, labels):
         c = self.config
@@ -142,4 +148,6 @@ def load(config, directory):
         str(directory / ENCODER_DIR), device=pick_device()
     )
     model.encoder.max_seq_length = model.config["max_seq_length"]
+    if torch.cuda.is_available():
+        model.encoder.half()  # inference only: faster on the L4's tensor cores
     return model
