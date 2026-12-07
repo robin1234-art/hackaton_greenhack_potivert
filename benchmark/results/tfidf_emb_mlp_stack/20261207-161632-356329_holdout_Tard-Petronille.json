@@ -1,0 +1,38 @@
+{
+  "kind": "holdout",
+  "name": "tfidf_emb_mlp_stack",
+  "author": "Tard Petronille",
+  "date": "2026-12-07T16:16:32+01:00",
+  "recipe": "benchmark/recipes/tfidf_emb_mlp_stack.py",
+  "recipe_sha256": "8ce47193366336f088c271d8e3b6a860ac448def447f574a759adfa9d6933f76",
+  "config": {
+    "name": "tfidf_emb_mlp_stack",
+    "encoder": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "max_seq_length": 256,
+    "batch_size": 64,
+    "svc_C": 0.5,
+    "mlp_hidden": [
+      256
+    ],
+    "mlp_alpha": 0.001,
+    "k": 15,
+    "stack_folds": 3,
+    "seed": 0
+  },
+  "git_commit": "942cb42",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.8788484606157537,
+  "accuracy_per_language": {
+    "de": 0.8446601941747572,
+    "en": 0.8921370967741935,
+    "es": 0.839622641509434,
+    "fr": 0.8446601941747572,
+    "it": 0.8118811881188119,
+    "nl": 0.7980769230769231
+  },
+  "false_positive_rate": 0.12470023980815348,
+  "false_negative_rate": 0.1176,
+  "predict_seconds_per_1000": 10.689450519774608
+}
