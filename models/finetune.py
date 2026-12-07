@@ -17,6 +17,7 @@ from typing import Any
 import torch
 from torch.nn.functional import cross_entropy
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers.modeling_rope_utils import ROPE_INIT_FUNCTIONS
 
 PREDICT_BATCH_SIZE = 64
 
@@ -49,6 +50,26 @@ def training_batches(
     return [batches[i] for i in order]
 
 
+def default_rope(config, device=None, seq_len=None, **kwargs):
+    """Rotary frequencies that EuroBERT's code expects from transformers 4."""
+    exponent = torch.arange(0, config.head_dim, 2, device=device).float()
+    theta = config.rope_parameters["rope_theta"]
+    return 1.0 / theta ** (exponent / config.head_dim), 1.0
+
+
+def restore_rotary_frequencies(model: torch.nn.Module) -> None:
+    """Recompute EuroBERT's position frequencies after loading it.
+
+    They are not saved with the weights, and transformers 5 leaves them at zero:
+    the model would run without word order, and without any error.
+    """
+    for module in model.modules():
+        if getattr(module, "rope_init_fn", None) is default_rope:
+            rotary: Any = module
+            frequencies, _ = default_rope(rotary.config, rotary.inv_freq.device)
+            rotary.inv_freq = rotary.original_inv_freq = frequencies
+
+
 class FineTunedClassifier:
     def __init__(self, config: dict):
         self.config = config
@@ -58,10 +79,13 @@ class FineTunedClassifier:
 
     def _load(self, source: str, **kwargs) -> None:
         remote = self.config.get("trust_remote_code", False)
+        if remote:
+            ROPE_INIT_FUNCTIONS.setdefault("default", default_rope)
         self.tokenizer = AutoTokenizer.from_pretrained(source, **kwargs)
         self.model = AutoModelForSequenceClassification.from_pretrained(
             source, num_labels=2, trust_remote_code=remote, **kwargs
         )
+        restore_rotary_frequencies(self.model)
 
     def _encode(self, texts: Sequence[str]) -> list[list[int]]:
         return self.tokenizer(
@@ -109,7 +133,10 @@ class FineTunedClassifier:
                 (step + 1) / warmup, (steps - step) / max(1, steps - warmup)
             ),
         )
-        mixed = self.device == "cuda" and torch.cuda.is_bf16_supported()
+        # Native bfloat16 only: on a T4 it is emulated.
+        mixed = self.device == "cuda" and torch.cuda.is_bf16_supported(
+            including_emulation=False
+        )
 
         for epoch, batches in enumerate(epochs):
             total = torch.zeros((), device=self.device)
@@ -138,6 +165,7 @@ class FineTunedClassifier:
         else:
             self.model.half()
         self.model.to(self.device)
+        restore_rotary_frequencies(self.model)  # half() rounded them
 
     def predict(self, texts: Sequence[str]) -> list[int]:
         if self.model is None:
