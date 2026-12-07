@@ -1,0 +1,36 @@
+{
+  "kind": "cv",
+  "name": "jev_api",
+  "author": "martinp2003-debug",
+  "date": "2026-12-07T15:05:05+01:00",
+  "recipe": "models/system-one-model/jev_api.py",
+  "recipe_sha256": "91bfc3b94855cd1ed9484173f6b8f4ffa21c6858f9b74db5019241f3d3953ba7",
+  "config": {
+    "name": "jev_api",
+    "model": "jev-1.14.0",
+    "workers": 8,
+    "retries": 6
+  },
+  "git_commit": "2f213f1",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.9201299943197254,
+  "accuracy_std": 0.004085489295152642,
+  "accuracy_per_fold": [
+    0.9166666666666666,
+    0.9217777777777778,
+    0.9222222222222223,
+    0.9248721938208491,
+    0.9151111111111111
+  ],
+  "accuracy_per_language": {
+    "de": 0.8529729729729729,
+    "en": 0.9386509935628323,
+    "es": 0.8548728813559322,
+    "fr": 0.8383620689655172,
+    "it": 0.845984598459846,
+    "nl": 0.8512931034482759
+  },
+  "predict_seconds_per_1000": 22.23523666234075
+}

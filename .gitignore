@@ -24,6 +24,8 @@ ipython_config.py
 # Secrets: never commit tokens or API keys
 .env
 .env.*
+# Template without secrets: committed so teammates know which keys to set
+!.env.example
 
 # Editors and operating systems
 .idea/
