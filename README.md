@@ -49,6 +49,16 @@ uv run --locked python my_eval.py
 
 The script reads `data/sample.csv` and writes `predictions.json` with one label (`0` or `1`) per row, in the same order. During evaluation it reads the CSV at the path in `GREENAIHACK_TEST_DATA` instead.
 
+## Lint and type-check
+
+```bash
+uv run --group lint ruff check
+uv run --group lint ruff format --check
+uv run --group lint --group bench mypy
+```
+
+`ruff check --fix` and `ruff format` apply the fixes. mypy needs the `bench` group to see the libraries the code imports.
+
 ## Submit
 
 Commit your code, then:
