@@ -1,6 +1,7 @@
-"""mmbert_lite must compute what transformers computes, from the same weights.
+"""Each lite recipe must compute what transformers computes, from the same weights.
 
-Skipped when the model folder is not downloaded (weights are not in Git).
+A recipe is skipped when its model folder is not downloaded (weights are not
+in Git).
 """
 
 import csv
@@ -8,30 +9,29 @@ from pathlib import Path
 
 import pytest
 
-from benchmark.recipes import mmbert_finetuned, mmbert_lite
+from benchmark.recipes import bert_lite, mmbert_finetuned, mmbert_lite
 
-DIRECTORY = mmbert_lite.MODELS / mmbert_lite.CONFIG["name"]
 SAMPLE = Path(__file__).resolve().parents[2] / "data" / "sample.csv"
-
-pytestmark = pytest.mark.skipif(
-    not (DIRECTORY / "model.safetensors").is_file(),
-    reason=f"{DIRECTORY} not downloaded",
-)
+RECIPES = [mmbert_lite, bert_lite]
 
 
-@pytest.fixture(scope="module")
-def models():
-    config = {**mmbert_lite.CONFIG, "device": "cpu"}
+@pytest.fixture(scope="module", params=RECIPES, ids=lambda r: r.__name__)
+def models(request):
+    recipe = request.param
+    directory = recipe.MODELS / recipe.CONFIG["name"]
+    if not (directory / "model.safetensors").is_file():
+        pytest.skip(f"{directory} not downloaded")
+    config = {**recipe.CONFIG, "device": "cpu"}
     reference = mmbert_finetuned.MmbertClassifier(
-        {**mmbert_finetuned.CONFIG, **config}, DIRECTORY
+        {**mmbert_finetuned.CONFIG, **config}, directory
     )
-    return mmbert_lite.ModernBertLite(config, DIRECTORY), reference
+    return recipe.load(config, directory), reference
 
 
 def texts():
     with SAMPLE.open(newline="", encoding="utf-8") as file:
         rows = [row["text"] for row in csv.DictReader(file)]
-    # A long text too, to cover truncation and the sliding-window layers.
+    # A long text too, to cover truncation and ModernBERT's sliding window.
     return rows + [" ".join(rows) * 10]
 
 
@@ -39,6 +39,11 @@ def test_same_token_ids(models):
     lite, reference = models
     expected = reference.tokenizer(texts(), truncation=True, max_length=512)
     assert lite.token_ids(texts()) == expected["input_ids"]
+
+
+def test_same_padding_token(models):
+    lite, reference = models
+    assert lite.pad_id == reference.tokenizer.pad_token_id
 
 
 def test_same_logits(models):

@@ -1,11 +1,8 @@
 """The fine-tuned mmBERT of mmbert_finetuned.py, run without transformers.
 
 Same weights, same computation as transformers' ModernBertForSequenceClassification,
-written directly in PyTorch. Importing transformers costs ~1.6 s locally
-(~3 s on the evaluation machine), mostly for code inference never runs
-(torch._dynamo, torch.distributed, scipy...): only torch, safetensors and
-tokenizers are imported here. benchmark/tests/test_mmbert_lite.py checks that
-the logits match transformers.
+written directly in PyTorch (see benchmark/lite.py for why).
+benchmark/tests/test_lite.py checks that the logits match transformers.
 
     uv run --group bench python -m benchmark.run holdout \
         benchmark/recipes/mmbert_lite.py
@@ -13,10 +10,9 @@ the logits match transformers.
 Training stays in notebooks/mmbert_finetune.ipynb, with transformers.
 """
 
-import json
 from pathlib import Path
 
-from benchmark.recipes.mmbert_finetuned import micro_batches
+from benchmark.lite import LiteClassifier
 
 CONFIG = {
     "name": "mmbert-small-safety",  # folder in models/, written by the notebook
@@ -27,10 +23,8 @@ CONFIG = {
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
 
-# What this file implements. Any other value in config.json would be computed
-# wrongly without an error, so it is refused instead.
+# The values this file implements.
 SUPPORTED = {
-    "model_type": "modernbert",
     "hidden_activation": "gelu",
     "classifier_activation": "gelu",
     "attention_bias": False,
@@ -47,43 +41,17 @@ def rotate_half(x):
     return torch.cat((-x[..., half:], x[..., :half]), dim=-1)
 
 
-class ModernBertLite:
-    def __init__(self, config, directory):
-        directory = Path(directory)
-        weights = directory / "model.safetensors"
-        if not weights.is_file():
-            raise SystemExit(f"{weights} not found: download the model first")
-        # Imported here: importing torch costs measurable energy and time.
-        import torch
-        from safetensors.torch import load_file
-        from tokenizers import Tokenizer
+class ModernBertLite(LiteClassifier):
+    model_type = "modernbert"
 
-        cfg = json.loads((directory / "config.json").read_text())
+    def check(self, cfg):
         wrong = {k: cfg.get(k) for k, v in SUPPORTED.items() if cfg.get(k) != v}
-        if wrong or cfg["classifier_pooling"] not in ("mean", "cls"):
-            raise SystemExit(f"mmbert_lite does not implement this config: {wrong}")
+        if cfg.get("classifier_pooling") not in ("mean", "cls"):
+            wrong["classifier_pooling"] = cfg.get("classifier_pooling")
+        return wrong
 
-        if config["device"]:
-            self.device = torch.device(config["device"])
-        elif torch.cuda.is_available():
-            self.device = torch.device("cuda")
-        elif torch.backends.mps.is_available():
-            self.device = torch.device("mps")
-        else:
-            self.device = torch.device("cpu")
-        # fp16 on the GPU (half the memory traffic); fp32 elsewhere, where fp16 is slow.
-        self.dtype = torch.float16 if self.device.type == "cuda" else torch.float32
-
-        self.budget = config["token_budget"]
-        self.max_length = config["max_length"]
-        self.tokenizer = Tokenizer.from_file(str(directory / "tokenizer.json"))
-        self.tokenizer.no_padding()  # micro_batches pads, per group
-        self.tokenizer.enable_truncation(self.max_length)  # tokenizer.json says 8192
-        self.pad_id = cfg["pad_token_id"]
-
-        # Straight to the device: no model to build, no CPU copy of the weights.
-        w = load_file(weights, device=str(self.device))
-        self.w = {k: v.to(self.dtype) for k, v in w.items()}
+    def setup(self, cfg):
+        import torch
 
         self.heads = cfg["num_attention_heads"]
         self.head_dim = cfg["hidden_size"] // self.heads
@@ -104,7 +72,6 @@ class ModernBertLite:
             freqs = positions[:, None] / (theta ** (steps / self.head_dim))[None, :]
             emb = torch.cat((freqs, freqs), dim=-1)
             self.rope[kind] = (emb.cos().to(self.dtype), emb.sin().to(self.dtype))
-        print(f"mmbert-lite on {self.device} ({self.dtype})", flush=True)
 
     def norm(self, x, name):
         import torch.nn.functional as F
@@ -112,7 +79,6 @@ class ModernBertLite:
         return F.layer_norm(x, x.shape[-1:], self.w[name], None, self.eps)
 
     def logits(self, ids, mask):
-        """ids: [batch, length] token ids; mask: same shape, False on padding."""
         import torch
         import torch.nn.functional as F
 
@@ -156,37 +122,6 @@ class ModernBertLite:
         pooled = F.gelu(F.linear(pooled, w["head.dense.weight"]))
         pooled = self.norm(pooled, "head.norm.weight")
         return F.linear(pooled, w["classifier.weight"], w["classifier.bias"])
-
-    def token_ids(self, texts):
-        return [e.ids for e in self.tokenizer.encode_batch(list(texts))]
-
-    def fit(self, texts, labels):
-        # Holdout passes the whole CV part as training rows; a CV fold passes
-        # only 4/5 of it, whose test rows the weights have already seen.
-        from benchmark.data import load_rows
-
-        if len(texts) != len(load_rows()[0]):
-            raise SystemExit("mmbert_lite was trained on the CV folds: holdout only")
-        return self
-
-    def predict(self, texts):
-        import torch
-
-        ids = self.token_ids(texts)
-        predictions = [0] * len(ids)
-        with torch.inference_mode():
-            for idx in micro_batches(ids, self.budget):
-                width = max(len(ids[i]) for i in idx)
-                batch = torch.full((len(idx), width), self.pad_id, dtype=torch.long)
-                mask = torch.zeros((len(idx), width), dtype=torch.bool)
-                for row, i in enumerate(idx):
-                    batch[row, : len(ids[i])] = torch.tensor(ids[i])
-                    mask[row, : len(ids[i])] = True
-                logits = self.logits(batch.to(self.device), mask.to(self.device))
-                labels = logits.argmax(-1).tolist()
-                for i, label in zip(idx, labels, strict=True):
-                    predictions[i] = label
-        return predictions
 
 
 def build(config):
