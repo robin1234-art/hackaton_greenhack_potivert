@@ -108,7 +108,7 @@ for recipe in ft_minilm ft_mmbert_small ft_eurobert_210m; do
 done
 ```
 
-`notebooks/kaggle_finetune.ipynb` runs this on a Kaggle GPU, then trains the winner.
+`notebooks/kaggle_finetune.ipynb` runs this on a Kaggle GPU, then trains the winner. Once the run has ended, `uv run --group bench python -m benchmark.fetch_kaggle` copies its results into the repository.
 
 The first run downloads the pretrained weights. Before submitting one, `train` it and don't `git add` its `models/ft_*/` folder: the CLI uploads it.
 
