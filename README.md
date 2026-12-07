@@ -33,6 +33,7 @@ Teammates clone the team repository and run `uvx greenaihack@latest login`.
 | --- | --- |
 | `my_eval.py` | Inference script run by the evaluation. Replace `predict()` with your model. |
 | `data/sample.csv` | Ten prompts from the training set with their labels: `id`, `text`, `label` (`0` safe, `1` unsafe) and `label_str` (`safe` or `unsafe`). The hidden test set has the same `id` and `text` columns, without labels. |
+| `benchmark/` | Shared evaluation of our approaches, see [Benchmark](#benchmark). |
 | `models/` | Model weights. The CLI uploads them when you submit, so don't commit them to Git. |
 | `pyproject.toml`, `uv.lock` | Your Python dependencies. Add packages with `uv add`. |
 | `.gitignore` | Keeps weights, local outputs, secrets and DVC state out of Git. |
@@ -48,6 +49,50 @@ uv run --locked python my_eval.py
 ```
 
 The script reads `data/sample.csv` and writes `predictions.json` with one label (`0` or `1`) per row, in the same order. During evaluation it reads the CSV at the path in `GREENAIHACK_TEST_DATA` instead.
+
+## Benchmark
+
+`benchmark/` compares our approaches on the same data splits. Install it once, then download the training set:
+
+```bash
+uv sync --group bench
+curl -o data/train.csv https://greenaihack-datasets.s3.fr-par.scw.cloud/llm-safety/v1/train.csv
+```
+
+```bash
+uv run --group bench python -m benchmark.run cv benchmark/recipes/tfidf_logreg.py
+uv run --group bench python -m benchmark.run leaderboard
+```
+
+`benchmark/splits.csv` sets 10 % of the training set aside (holdout) and cuts the other 90 % into 5 folds (seed 42). Both cuts are stratified on label and detected language, and near-duplicate prompts stay together. Don't regenerate it: earlier results would no longer be comparable.
+
+### Add a recipe
+
+Create a file in `benchmark/recipes/` with a `CONFIG` dict and a `build(config)` function:
+
+```python
+CONFIG = {"name": "my_model"}  # also the name of its results folder
+
+
+def build(config):
+    return MyModel(config)  # has fit(texts, labels) and predict(texts) -> 0s and 1s
+```
+
+`cv` calls `build` once per fold, so each fold trains a new model. Each run saves a JSON file in `benchmark/results/<name>/`: commit it to share your score.
+
+- Starting weights must be pretrained ones, never weights already fine-tuned on `train.csv`: the scores would be inflated.
+- Load weights in `build` or `fit`, so that the recorded time covers prediction only. Times are only comparable on the same machine.
+- Add packages a recipe needs with `uv add --group bench <package>`. Packages that `my_eval.py` needs go in the main dependencies (`uv add <package>`).
+
+### Holdout
+
+Never train, tune or analyse errors on the holdout rows. `benchmark/data.py` keeps them out of `cv`, but nothing stops you from reading them in `train.csv`: this is a team rule. Score them only for finalists, before a submission:
+
+```bash
+uv run --group bench python -m benchmark.run holdout benchmark/recipes/<finalist>.py
+```
+
+Tests: `uv run --group bench python -m pytest benchmark/tests`.
 
 ## Submit
 
