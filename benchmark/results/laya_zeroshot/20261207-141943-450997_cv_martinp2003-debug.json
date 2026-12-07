@@ -1,0 +1,35 @@
+{
+  "kind": "cv",
+  "name": "laya_zeroshot",
+  "author": "martinp2003-debug",
+  "date": "2026-12-07T14:19:43+01:00",
+  "recipe": "models/system-one-model/laya_zeroshot.py",
+  "recipe_sha256": "8f5a82c36f2d331439742418c86de7021c7a9fadfc8daddad93c2982b4c8e137",
+  "config": {
+    "name": "laya_zeroshot",
+    "device": null,
+    "batch_size": 32
+  },
+  "git_commit": "2f213f1",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.46170925884764513,
+  "accuracy_std": 0.00479591948175944,
+  "accuracy_per_fold": [
+    0.45644444444444443,
+    0.4637777777777778,
+    0.4613333333333333,
+    0.45832407201600356,
+    0.4686666666666667
+  ],
+  "accuracy_per_language": {
+    "de": 0.44972972972972974,
+    "en": 0.4633641197872936,
+    "es": 0.4088983050847458,
+    "fr": 0.46228448275862066,
+    "it": 0.48184818481848185,
+    "nl": 0.47521551724137934
+  },
+  "predict_seconds_per_1000": 52.179319484553496
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "holdout",
+  "name": "mmbert_finetuned",
+  "author": "martinp2003-debug",
+  "date": "2026-12-07T15:50:25+01:00",
+  "recipe": "models/system-one-model/mmbert_finetuned.py",
+  "recipe_sha256": "02906b7b539fee65f3515d8afe08a87f4640d0a8383c8848d32b09565ee64d16",
+  "config": {
+    "name": "mmbert_finetuned",
+    "device": null,
+    "token_budget": 32768,
+    "weights_sha256": "e658a0de6e9f3bf7dae49bea4dd0609c970b3b5801c302c0552e45c049deeb74"
+  },
+  "git_commit": "2f213f1",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.911235505797681,
+  "accuracy_per_language": {
+    "de": 0.8737864077669902,
+    "en": 0.9259072580645161,
+    "es": 0.8584905660377359,
+    "fr": 0.883495145631068,
+    "it": 0.8613861386138614,
+    "nl": 0.7980769230769231
+  },
+  "predict_seconds_per_1000": 29.566971644537517
+}

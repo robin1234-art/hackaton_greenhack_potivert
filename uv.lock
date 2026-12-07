@@ -1382,6 +1382,24 @@ wheels = [
 ]
 
 [[package]]
+name = "laya"
+version = "0.5.12"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "huggingface-hub" },
+    { name = "numpy" },
+    { name = "safetensors" },
+    { name = "torch" },
+    { name = "transformers" },
+    { name = "vegaml" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2d/4f/928ebec65f5b7c04be7d95b50e715b047f34c10390fe881a4b563d6400af/laya-0.5.12.tar.gz", hash = "sha256:f13c750f25ae83a97cc8cc3e44abd430cbaa3e51da8ced06ac6b04b655ce25d8", size = 1511800, upload-time = "2026-12-02T19:40:37.559Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7a/a4/b2215883f1be995a520ab0b92e464fd6dce994e995de025090fa8d33dc2a/laya-0.5.12-py3-none-any.whl", hash = "sha256:546c1db9e43e208ee3813127e4d3644867e857fa85464c6d1840a8b628d02b04", size = 514596, upload-time = "2026-12-02T19:40:35.194Z" },
+]
+
+[[package]]
 name = "librt"
 version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1499,8 +1517,12 @@ bench = [
     { name = "accelerate" },
     { name = "codecarbon" },
     { name = "datasets" },
+    { name = "laya" },
     { name = "py3langid" },
     { name = "pytest" },
+]
+hub = [
+    { name = "huggingface-hub" },
 ]
 lint = [
     { name = "mypy" },
@@ -1510,8 +1532,11 @@ lint = [
 notebook = [
     { name = "ipykernel" },
     { name = "matplotlib" },
+    { name = "nbclient" },
     { name = "nbconvert" },
     { name = "pandas" },
+    { name = "torch" },
+    { name = "transformers" },
 ]
 
 [package.metadata]
@@ -1525,9 +1550,11 @@ bench = [
     { name = "accelerate", specifier = ">=1.16.0" },
     { name = "codecarbon", specifier = ">=3.3.3" },
     { name = "datasets", specifier = ">=5.2.0" },
+    { name = "laya", specifier = "==0.5.12" },
     { name = "py3langid", specifier = ">=0.4.0" },
     { name = "pytest", specifier = ">=9.2.0" },
 ]
+hub = [{ name = "huggingface-hub", specifier = ">=2.6.0" }]
 lint = [
     { name = "mypy", specifier = ">=2.4.1" },
     { name = "pre-commit", specifier = ">=4.7.0" },
@@ -1536,8 +1563,11 @@ lint = [
 notebook = [
     { name = "ipykernel", specifier = ">=7.4.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
+    { name = "nbclient", specifier = ">=0.11.0" },
     { name = "nbconvert", specifier = ">=7.17.2" },
     { name = "pandas", specifier = ">=3.1.2" },
+    { name = "torch", specifier = ">=2.15.0" },
+    { name = "transformers", specifier = ">=5.26.0" },
 ]
 
 [[package]]
@@ -3740,6 +3770,23 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972, upload-time = "2026-09-15T19:29:36.253Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717, upload-time = "2026-09-15T19:29:34.577Z" },
+]
+
+[[package]]
+name = "vegaml"
+version = "0.20.8"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "huggingface-hub" },
+    { name = "numpy" },
+    { name = "safetensors" },
+    { name = "torch" },
+    { name = "transformers" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/18/e3/d4f7ee6d571f05975a2b7c58072e4c8271edc3b9ad2d520dfbd9dfa24662/vegaml-0.20.8.tar.gz", hash = "sha256:896989685d295548c0b93242311ecf66a689ed0ea94529495f37cfd5789a6ba8", size = 243009, upload-time = "2026-12-02T19:49:32.759Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/23/75/3098877115caebe0ac8ab3bc765c8161b85f0f2a3a4e7813361d0d92b995/vegaml-0.20.8-py3-none-any.whl", hash = "sha256:05a7a04886a4aaf98955091fe0e005cfa506ba74f37596a5704045f2f2ab3c30", size = 153992, upload-time = "2026-12-02T19:49:31.447Z" },
 ]
 
 [[package]]

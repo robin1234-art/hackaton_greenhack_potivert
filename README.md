@@ -25,7 +25,10 @@ The captain does this once:
 
 3. Accept the offer to commit and push the setup files.
 
-Teammates clone the team repository and run `uvx greenaihack@latest login`.
+Each teammate does this once per machine:
+
+1. Clone the team repository and run `uvx greenaihack@latest login`.
+2. Download the models: see [Share model weights](#share-model-weights).
 
 ## What's inside
 
@@ -34,7 +37,8 @@ Teammates clone the team repository and run `uvx greenaihack@latest login`.
 | `my_eval.py` | Inference script run by the evaluation. `RECIPE` chooses the approach it runs. |
 | `data/sample.csv` | Ten prompts from the training set with their labels: `id`, `text`, `label` (`0` safe, `1` unsafe) and `label_str` (`safe` or `unsafe`). The hidden test set has the same `id` and `text` columns, without labels. |
 | `benchmark/` | Shared evaluation of our approaches, see [Benchmark](#benchmark). |
-| `models/` | Model weights. The CLI uploads them when you submit, so don't commit them to Git. |
+| `models/` | Model weights. The CLI uploads them when you submit, so don't commit them to Git. See [Share model weights](#share-model-weights). |
+| `scripts/load_models.py` | Downloads and uploads the team's weights through private Hugging Face repos. |
 | `pyproject.toml`, `uv.lock` | Your Python dependencies. Add packages with `uv add`. |
 | `.gitignore` | Keeps weights, local outputs, secrets and DVC state out of Git. |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for coding agents such as Claude Code, Codex or Copilot. |
@@ -146,6 +150,19 @@ uv run --group lint pre-commit install --allow-missing-config
 ```
 
 The hook applies ruff's fixes and then stops the commit: review them, `git add` them and commit again. `--allow-missing-config` keeps commits working on branches that don't have the hook configuration yet.
+
+## Share model weights
+
+Weights live in private repos of the [Potivert](https://huggingface.co/Potivert) Hugging Face organization, not in Git. Ask to be invited, create a token at <https://huggingface.co/settings/tokens> (Read to download, Write to upload), then:
+
+```bash
+uv run --group hub hf auth login                       # once per machine; the token stays out of the repo
+uv run --group hub python scripts/load_models.py pull  # all models, or: pull mmbert-safety
+```
+
+To share a model: add it to `MODELS` in `scripts/load_models.py`, run `push <name> -m "..."`, put the printed commit in its `revision`, and commit.
+
+Don't add `models/` to `.gitignore`: the submission would run without your models.
 
 ## Submit
 
