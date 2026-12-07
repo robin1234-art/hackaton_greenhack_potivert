@@ -2,7 +2,7 @@
 
 python -m benchmark.run cv benchmark/recipes/<recipe>.py
 python -m benchmark.run holdout benchmark/recipes/<recipe>.py
-python -m benchmark.run train benchmark/recipes/<recipe>.py
+python -m benchmark.run train benchmark/recipes/<recipe>.py [--all]
 python -m benchmark.run check
 python -m benchmark.run leaderboard
 
@@ -247,9 +247,13 @@ def main():
         ("holdout", "train on the 90 %%, score the 10 %% (finalists only)"),
     ):
         commands.add_parser(name, help=text).add_argument("recipe")
-    commands.add_parser(
-        "train", help="train on the 90 %% and save to models/"
-    ).add_argument("recipe")
+    train = commands.add_parser("train", help="train on the 90 %% and save to models/")
+    train.add_argument("recipe")
+    train.add_argument(
+        "--all",
+        action="store_true",
+        help="train on all of train.csv, holdout included, for the final submission",
+    )
     commands.add_parser("check", help="run my_eval.py like the evaluation does")
     commands.add_parser("leaderboard", help="rank the saved results")
     args = parser.parse_args()
@@ -273,7 +277,9 @@ def main():
     recipe, config = load_recipe(args.recipe)
     cv, holdout = load_rows()
     if args.command == "train":
-        directory = train_model(recipe, config, cv)
+        rows = cv + holdout if args.all else cv
+        directory = train_model(recipe, config, rows)
+        print(f"trained on {len(rows)} prompts")
         print(f"saved {directory.relative_to(ROOT.parent)}")
         return
     print(f"splits: seed {meta()['seed']}")
