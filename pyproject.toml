@@ -3,8 +3,10 @@ name = "llm-safety-team"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "onnxruntime>=1.32.0",
     "scikit-learn>=1.9.1",
     "sentence-transformers>=6.3.0",
+    "tokenizers>=0.23.3",
 ]
 
 [tool.uv]
@@ -15,6 +17,7 @@ bench = [
     "accelerate>=1.16.0",
     "codecarbon>=3.3.3",
     "datasets>=5.2.0",
+    "onnx>=1.23.2",
     "py3langid>=0.4.0",
     "pytest>=9.2.0",
 ]

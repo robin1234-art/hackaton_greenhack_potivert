@@ -1,0 +1,43 @@
+{
+  "kind": "cv",
+  "name": "tfidf_emb_onnx",
+  "author": "Chevriere Cecile",
+  "date": "2026-12-07T16:35:37+01:00",
+  "recipe": "benchmark/recipes/tfidf_emb_onnx.py",
+  "recipe_sha256": "69aff601e6cbd6cbb36a89716a385d621b3f1e1093fa8825e25a62396178e5d5",
+  "config": {
+    "name": "tfidf_emb_onnx",
+    "encoder": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "max_seq_length": 128,
+    "batch_size": 64,
+    "svc_C": 0.5,
+    "emb_C": 10.0,
+    "k": 15,
+    "stack_folds": 3,
+    "seed": 0
+  },
+  "git_commit": "6b46ffc",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.8695942209379862,
+  "accuracy_std": 0.002250776058173413,
+  "accuracy_per_fold": [
+    0.8675555555555555,
+    0.8671111111111112,
+    0.8724444444444445,
+    0.8699711046899311,
+    0.8708888888888889
+  ],
+  "accuracy_per_language": {
+    "de": 0.8021621621621622,
+    "en": 0.8876014553596417,
+    "es": 0.815677966101695,
+    "fr": 0.8081896551724138,
+    "it": 0.7931793179317932,
+    "nl": 0.78125
+  },
+  "false_positive_rate": 0.13743443861676594,
+  "false_negative_rate": 0.12337777777777778,
+  "predict_seconds_per_1000": 10.440165829592441
+}

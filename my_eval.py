@@ -15,7 +15,7 @@ import os
 import sys
 from pathlib import Path
 
-RECIPE = "tfidf_emb_ensemble"  # a file name in benchmark/recipes/
+RECIPE = "tfidf_emb_onnx"  # a file name in benchmark/recipes/
 SAMPLE = Path("data/sample.csv")
 
 
