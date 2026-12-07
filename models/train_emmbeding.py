@@ -43,6 +43,19 @@ class KnnParams:
     batch_size: int = 64
     max_seq_length: int | None = 256
     device: str | None = None  # None : cuda > mps > cpu
+    # Fine-tuning de l'encodeur avant de construire l'index (0 epoch : aucun)
+    finetune_epochs: float = 0
+    finetune_lr: float = 2e-5
+    finetune_batch_size: int = 64
+    finetune_warmup_ratio: float = 0.1
+    # Troncature pendant l'entraînement seulement (256 sature les 16 Go d'un M2)
+    finetune_max_seq_length: int = 128
+    # batch_hard_soft_margin | batch_all | batch_semi_hard | online_contrastive
+    finetune_loss: str = "batch_hard_soft_margin"
+    finetune_margin: float = 0.5  # marge en distance cosinus (0 à 2)
+    finetune_pairs_per_text: int = 2  # online_contrastive : paires tirées par texte
+    finetune_fp16: bool = False  # ignoré hors CUDA
+    seed: int = 42
 
 
 def pick_device(device: str | None = None) -> str:
@@ -138,6 +151,122 @@ class KnnEmbeddingClassifier:
         return cls(encoder, index["embeddings"].float(), index["labels"], params)
 
 
+LOSSES = (
+    "batch_hard_soft_margin",
+    "batch_all",
+    "batch_semi_hard",
+    "online_contrastive",
+)
+
+
+def make_pairs(
+    texts: Sequence[str], labels: Sequence[int], per_text: int, seed: int
+) -> dict[str, list]:
+    """Paires à la SetFit : pour chaque texte, moitié même label, moitié opposé.
+
+    label = 1 si les deux textes ont le même label (à rapprocher), 0 sinon.
+    """
+    rng = np.random.default_rng(seed)
+    y = np.asarray(labels)
+    by_label = {c: np.flatnonzero(y == c) for c in (0, 1)}
+    first, second, same = [], [], []
+    for i, c in enumerate(y):
+        for j in range(per_text):
+            want_same = j % 2 == 0
+            pool = by_label[c] if want_same else by_label[1 - c]
+            other = int(rng.choice(pool))
+            first.append(texts[i])
+            second.append(texts[other])
+            same.append(int(want_same))
+    return {"sentence1": first, "sentence2": second, "label": same}
+
+
+def finetune(
+    encoder: SentenceTransformer,
+    texts: Sequence[str],
+    labels: Sequence[int],
+    params: KnnParams,
+    show_progress: bool = True,
+) -> SentenceTransformer:
+    """Fine-tune l'encodeur pour rapprocher les prompts de même label (cosinus).
+
+    Losses (params.finetune_loss) :
+    - batch_hard_soft_margin : pire positif contre pire négatif de chaque batch ;
+    - batch_all : moyenne sur tous les triplets valides du batch (plus douce) ;
+    - batch_semi_hard : négatifs difficiles mais pas extrêmes ;
+    - online_contrastive : paires tirées au hasard (à la SetFit), seules les
+      paires difficiles du batch comptent.
+
+    Imports paresseux : l'inférence n'a besoin ni de datasets ni d'accelerate
+    (groupe bench).
+    """
+    import tempfile
+
+    from datasets import Dataset
+    from sentence_transformers.sentence_transformer import (
+        SentenceTransformerTrainer,
+        SentenceTransformerTrainingArguments,
+        losses,
+    )
+    from sentence_transformers.sentence_transformer.training_args import (
+        BatchSamplers,
+    )
+
+    cosine = losses.BatchHardTripletLossDistanceFunction.cosine_distance
+    name = params.finetune_loss
+    loss: torch.nn.Module
+    if name == "online_contrastive":
+        dataset = Dataset.from_dict(
+            make_pairs(texts, labels, params.finetune_pairs_per_text, params.seed)
+        )
+        loss = losses.OnlineContrastiveLoss(encoder, margin=params.finetune_margin)
+        sampler = BatchSamplers.BATCH_SAMPLER
+    else:
+        dataset = Dataset.from_dict(
+            {"text": list(texts), "label": [int(x) for x in labels]}
+        )
+        if name == "batch_hard_soft_margin":
+            loss = losses.BatchHardSoftMarginTripletLoss(
+                encoder, distance_metric=cosine
+            )
+        elif name == "batch_all":
+            loss = losses.BatchAllTripletLoss(
+                encoder, distance_metric=cosine, margin=params.finetune_margin
+            )
+        elif name == "batch_semi_hard":
+            loss = losses.BatchSemiHardTripletLoss(
+                encoder, distance_metric=cosine, margin=params.finetune_margin
+            )
+        else:
+            raise ValueError(f"finetune_loss inconnue : {name} (choix : {LOSSES})")
+        # Garantit plusieurs exemples par label dans chaque batch
+        sampler = BatchSamplers.GROUP_BY_LABEL
+
+    inference_max_seq_length = encoder.max_seq_length
+    encoder.max_seq_length = params.finetune_max_seq_length
+    with tempfile.TemporaryDirectory() as tmp:
+        args = SentenceTransformerTrainingArguments(
+            output_dir=tmp,
+            num_train_epochs=params.finetune_epochs,
+            per_device_train_batch_size=params.finetune_batch_size,
+            learning_rate=params.finetune_lr,
+            warmup_steps=params.finetune_warmup_ratio,  # float < 1 : ratio
+            batch_sampler=sampler,
+            fp16=params.finetune_fp16 and torch.cuda.is_available(),
+            save_strategy="no",
+            report_to="none",
+            logging_steps=50,
+            disable_tqdm=not show_progress,
+            seed=params.seed,
+        )
+        trainer = SentenceTransformerTrainer(
+            model=encoder, args=args, train_dataset=dataset, loss=loss
+        )
+        trainer.train()
+    encoder.max_seq_length = inference_max_seq_length
+    return encoder
+
+
 def train(
     texts: Sequence[str],
     labels: Sequence[int],
@@ -165,6 +294,8 @@ def train(
     encoder = SentenceTransformer(params.model_name, device=params.device)
     if params.max_seq_length:
         encoder.max_seq_length = params.max_seq_length
+    if params.finetune_epochs > 0:
+        finetune(encoder, texts, labels, params, show_progress=show_progress)
 
     clf = KnnEmbeddingClassifier(encoder, torch.empty(0), torch.empty(0), params)
     clf.embeddings = clf.embed(texts, show_progress=show_progress)
