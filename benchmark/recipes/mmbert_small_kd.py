@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-MAX_LENGTH = 128  # 128 or 256: which exported model to load
+MAX_LENGTH = 256  # 128 or 256: which exported model to load
 CONFIG = {
     "name": f"mmbert_small_kd_{MAX_LENGTH}",
     "max_length": MAX_LENGTH,
