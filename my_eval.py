@@ -15,7 +15,7 @@ import os
 import sys
 from pathlib import Path
 
-RECIPE = "tfidf_static_fast"  # a file name in benchmark/recipes/
+RECIPE = "cascade"  # a file name in benchmark/recipes/
 SAMPLE = Path("data/sample.csv")
 
 

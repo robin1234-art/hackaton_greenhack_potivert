@@ -216,6 +216,11 @@ class Ensemble:
         texts = list(texts)
         return self.meta.predict(self.base.scores(texts, self._encoder().encode))
 
+    def predict_proba(self, texts):
+        """Probability that each prompt is unsafe (used by the cascade recipe)."""
+        texts = list(texts)
+        return self.meta.predict_proba(self.base.scores(texts, self._encoder().encode))[:, 1]
+
 
 def build(config):
     return Ensemble(config)
