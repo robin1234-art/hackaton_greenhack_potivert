@@ -33,6 +33,7 @@ Submit both folders, for example:
 
 import copy
 import importlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -45,6 +46,8 @@ CONFIG = {
     # Send a prompt to the big model when |p_small - 0.5| < margin.
     # 0 never calls it; 0.5 sends every prompt.
     "margin": 0.2,
+    # Load the big model in parallel with the small one's work (see predict).
+    "preload_big": True,
 }
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
@@ -131,12 +134,22 @@ class Cascade:
 
     def predict(self, texts):
         texts = list(texts)
+        # With preload_big, the big model loads in a thread while the small one
+        # loads and predicts: the run is shorter, and the embodied footprint is
+        # counted by duration. Without it, the big model loads only if needed.
+        pending = None
+        if self.big is None and self.config.get("preload_big", True):
+            pool = ThreadPoolExecutor(max_workers=1)
+            pending = pool.submit(self._load, "big")
+            pool.shutdown(wait=False)
         if self.small is None:
             self.small = self._load("small")
         p = unsafe_probability(self.small, texts)
         uncertain = np.flatnonzero(self.route(p))
         # Counts only: predictions and test rows must never be printed.
         print(f"cascade: {len(uncertain)}/{len(texts)} prompts sent to the big model")
+        if pending is not None:
+            self.big = pending.result()  # also surfaces a loading error
         if len(uncertain):
             if self.big is None:
                 self.big = self._load("big")
