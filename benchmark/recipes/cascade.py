@@ -40,8 +40,12 @@ import numpy as np
 
 CONFIG = {
     "name": "cascade",
-    # Placeholders trained on v1: swap in the v2 models when they are ready.
-    "small": {"recipe": "bert_lite", "model": "multilingual-e5-small-safety-final"},
+    # e5-small retrained on v2 (submission 6433c6a8), trained at 256 tokens.
+    "small": {
+        "recipe": "bert_lite",
+        "model": "multilingual-e5-small-safety-v2",
+        "config": {"max_length": 256},
+    },
     # mmbert_lite runs the same weights as mmbert_small_kd without importing
     # transformers. "config" overrides the recipe's CONFIG: this model was
     # trained and evaluated on prompts cut at 256 tokens.
