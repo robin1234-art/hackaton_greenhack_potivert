@@ -25,9 +25,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from benchmark.data import ROOT, load_rows, meta, sha256
+from benchmark.data import RESULTS, ROOT, load_rows, meta, sha256
 
-RESULTS = ROOT / "results"
 MODELS = ROOT.parent / "models"
 # GWP_ref in grams of CO2e, to copy from the official leaderboard (check its unit).
 CO2_REF_GRAMS: float | None = None
@@ -72,6 +71,14 @@ def accuracy_by_language(rows, predictions):
     return {lang: accuracy(*zip(*pairs[lang], strict=True)) for lang in sorted(pairs)}
 
 
+def language_summary(per_language):
+    """Every language weighs the same: the test mix may differ from ours."""
+    return {
+        "accuracy_macro_language": statistics.mean(per_language.values()),
+        "accuracy_worst_language": min(per_language.values()),
+    }
+
+
 def error_rates(rows, predictions):
     """Share of safe prompts flagged (false positives) and unsafe ones missed."""
 
@@ -104,7 +111,10 @@ def cross_validate(build, config, rows):
         "accuracy": statistics.mean(scores),
         "accuracy_std": statistics.stdev(scores),
         "accuracy_per_fold": scores,
-        "accuracy_per_language": accuracy_by_language(seen, predictions),
+        "accuracy_per_language": (
+            per_language := accuracy_by_language(seen, predictions)
+        ),
+        **language_summary(per_language),
         **error_rates(seen, predictions),
         "predict_seconds_per_1000": 1000 * seconds / len(seen),
     }
@@ -114,7 +124,10 @@ def evaluate_holdout(build, config, train, test):
     predictions, seconds = train_and_predict(build, config, train, test)
     return {
         "accuracy": accuracy(test, predictions),
-        "accuracy_per_language": accuracy_by_language(test, predictions),
+        "accuracy_per_language": (
+            per_language := accuracy_by_language(test, predictions)
+        ),
+        **language_summary(per_language),
         **error_rates(test, predictions),
         "predict_seconds_per_1000": 1000 * seconds / len(test),
     }

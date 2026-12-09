@@ -29,7 +29,6 @@ import math
 import random
 import time
 from collections import defaultdict
-from pathlib import Path
 
 import numpy as np
 import torch
@@ -39,9 +38,10 @@ from transformers import (
     get_linear_schedule_with_warmup,
 )
 
-from benchmark.data import load_rows
+from benchmark.data import RESULTS as BENCH_RESULTS
+from benchmark.data import load_rows, load_synthetic, synthetic_for_training
 
-RESULTS = Path(__file__).resolve().parent / "results" / "teacher"
+RESULTS = BENCH_RESULTS / "teacher"
 
 
 def parse_args():
@@ -70,7 +70,27 @@ def parse_args():
     )
     parser.add_argument("--alpha", type=float, default=0.5, help="hard-label weight")
     parser.add_argument("--temperature", type=float, default=2.0)
+    parser.add_argument(
+        "--extra",
+        nargs="+",
+        default=[],
+        help="synthetic CSVs (data/synth/*.kept.csv): trained on, never validated",
+    )
+    parser.add_argument(
+        "--repeat-lang",
+        nargs="+",
+        default=[],
+        metavar="LANG",
+        help="languages whose real training prompts are seen twice per epoch",
+    )
     return parser.parse_args()
+
+
+def training_rows(rows, synthetic, repeat_lang, fold=None):
+    """Real training rows (those of repeat_lang twice), plus the synthetic rows
+    whose source is trained on too."""
+    extra = [r for r in rows if r["lang"] in repeat_lang]
+    return rows + extra + synthetic_for_training(synthetic, fold)
 
 
 def pick_device():
@@ -235,7 +255,12 @@ def accuracy_by_lang(rows, probs):
         hit = int(p >= 0.5) == row["label"]
         hits["all"].append(hit)
         hits[row["lang"]].append(hit)
-    return {lang: round(float(np.mean(h)), 4) for lang, h in sorted(hits.items())}
+    scores = {lang: round(float(np.mean(h)), 4) for lang, h in sorted(hits.items())}
+    per_lang = [v for k, v in scores.items() if k != "all"]
+    # Every language weighs the same: the test mix may differ from ours.
+    scores["macro"] = round(float(np.mean(per_lang)), 4)
+    scores["worst"] = min(per_lang)
+    return scores
 
 
 def write_probs(path, rows, probs, folds=None):
@@ -270,10 +295,17 @@ def main():
     out = RESULTS / name
     out.mkdir(parents=True, exist_ok=True)
 
+    synthetic = load_synthetic(*args.extra) if args.extra else []
+    if synthetic:
+        print(f"{len(synthetic)} synthetic rows from {len(args.extra)} files")
+
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     if args.final:
-        train_final(args, tokenizer, cv_rows + holdout_rows, out, device, amp_dtype)
+        rows = training_rows(cv_rows + holdout_rows, synthetic, args.repeat_lang)
+        train_final(args, tokenizer, rows, out, device, amp_dtype)
         return
+    synth_feats = encode(tokenizer, synthetic, args.max_length) if synthetic else []
+    synth_index = {id(r): i for i, r in enumerate(synthetic)}
     cv_feats = encode(tokenizer, cv_rows, args.max_length)
     hold_feats = (
         encode(tokenizer, holdout_rows, args.max_length) if args.holdout else None
@@ -291,19 +323,28 @@ def main():
         t0 = time.time()
         train_idx = [i for i, r in enumerate(cv_rows) if r["split"] != fold]
         val_idx = [i for i, r in enumerate(cv_rows) if r["split"] == fold]
+        real = [cv_rows[i] for i in train_idx]
+        real += [r for r in real if r["lang"] in args.repeat_lang]
+        real_feats = [cv_feats[i] for i in train_idx]
+        real_feats += [
+            cv_feats[i] for i in train_idx if cv_rows[i]["lang"] in args.repeat_lang
+        ]
+        synth = synthetic_for_training(synthetic, fold)
+        train_rows = real + synth
+        train_feats = real_feats + [synth_feats[synth_index[id(r)]] for r in synth]
         print(
-            f"fold {fold}: train {len(train_idx)}, validate {len(val_idx)}", flush=True
+            f"fold {fold}: train {len(real)} real + {len(synth)} synthetic, "
+            f"validate {len(val_idx)}",
+            flush=True,
         )
         model = train_fold(
             args,
             tokenizer,
-            [cv_feats[i] for i in train_idx],
-            [cv_rows[i]["label"] for i in train_idx],
+            train_feats,
+            [r["label"] for r in train_rows],
             device,
             amp_dtype,
-            teacher_margins(args.distill, [cv_rows[i] for i in train_idx])
-            if args.distill
-            else None,
+            teacher_margins(args.distill, train_rows) if args.distill else None,
         )
         val_rows = [cv_rows[i] for i in val_idx]
         probs = predict(

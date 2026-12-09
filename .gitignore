@@ -33,14 +33,19 @@ Thumbs.db
 
 # Full training set: download it, don't commit it
 /data/train.csv
+/data/train_v2.csv
+# Synthetic prompts (benchmark/synth), derived from the training set
+/data/synth/
 # Teacher downloaded from the Hub and students cut from it (benchmark.prune_teacher)
 /data/teacher_mmbert/
 /data/students/
 # Per-prompt teacher and student scores carry the training labels
 /benchmark/results/teacher/**/*.csv
+/benchmark/results_v2/teacher/**/*.csv
 
 # Rebuilt locally by benchmark.make_splits
 /benchmark/splits.csv
+/benchmark/splits_v2.csv
 
 # Outputs of local runs
 /predictions.json

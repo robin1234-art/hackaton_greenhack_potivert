@@ -6,6 +6,11 @@ margin (logit unsafe - logit safe). Distilled students read it to learn from
 soft labels; they only ever fit on the rows the benchmark gives them, so the
 holdout scores are used for evaluation only.
 
+With --extra, synthetic prompts (data/synth/*.kept.csv) are scored too and
+appended: distilled students learning from them need their soft labels, and
+benchmark.synth.filter can drop those the teacher confidently contradicts
+(use a teacher trained on real prompts only for that).
+
     uv run --group bench python -m benchmark.teacher_scores \
         --model Potivert/mmbert-safety
 """
@@ -19,7 +24,7 @@ import numpy as np
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from benchmark.data import load_rows
+from benchmark.data import load_rows, load_synthetic
 from benchmark.teacher import RESULTS, accuracy_by_lang, pick_device
 
 
@@ -30,6 +35,7 @@ def parse_args():
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--unsafe-index", type=int, help="logit index of 'unsafe'")
     parser.add_argument("--name", help="results folder (default: from --model)")
+    parser.add_argument("--extra", nargs="+", default=[], help="synthetic CSVs")
     return parser.parse_args()
 
 
@@ -55,7 +61,8 @@ def main():
     print(f"device {device} | labels {model.config.id2label} | unsafe = {pos}")
 
     cv_rows, holdout_rows = load_rows()
-    rows = cv_rows + holdout_rows
+    synthetic = load_synthetic(*args.extra) if args.extra else []
+    rows = cv_rows + holdout_rows + synthetic
     enc = tokenizer(
         [r["text"] for r in rows], truncation=True, max_length=args.max_length
     )
@@ -91,8 +98,14 @@ def main():
         "minutes": round((time.time() - start) / 60, 1),
         # In-sample if the teacher was trained on these rows: not a fair score.
         "cv_rows_accuracy": accuracy_by_lang(cv_rows, probs[:n_cv]),
-        "holdout_accuracy": accuracy_by_lang(holdout_rows, probs[n_cv:]),
+        "holdout_accuracy": accuracy_by_lang(
+            holdout_rows, probs[n_cv : n_cv + len(holdout_rows)]
+        ),
     }
+    if synthetic:
+        summary["synthetic_agreement"] = accuracy_by_lang(
+            synthetic, probs[n_cv + len(holdout_rows) :]
+        )
     (out / "scores_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
 
