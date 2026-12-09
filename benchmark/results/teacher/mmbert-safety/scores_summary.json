@@ -1,0 +1,23 @@
+{
+  "model": "data/teacher_mmbert",
+  "max_length": 512,
+  "minutes": 4.8,
+  "cv_rows_accuracy": {
+    "all": 0.9738,
+    "de": 0.9416,
+    "en": 0.979,
+    "es": 0.965,
+    "fr": 0.9461,
+    "it": 0.9571,
+    "nl": 0.958
+  },
+  "holdout_accuracy": {
+    "all": 0.9108,
+    "de": 0.8738,
+    "en": 0.9254,
+    "es": 0.8585,
+    "fr": 0.8835,
+    "it": 0.8614,
+    "nl": 0.7981
+  }
+}

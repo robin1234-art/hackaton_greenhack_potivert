@@ -2,7 +2,7 @@
 
 python -m benchmark.run cv benchmark/recipes/<recipe>.py
 python -m benchmark.run holdout benchmark/recipes/<recipe>.py
-python -m benchmark.run train benchmark/recipes/<recipe>.py
+python -m benchmark.run train benchmark/recipes/<recipe>.py [--all]
 python -m benchmark.run check
 python -m benchmark.run leaderboard
 
@@ -25,9 +25,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from benchmark.data import ROOT, load_rows, meta, sha256
+from benchmark.data import RESULTS, ROOT, load_rows, meta, sha256
 
-RESULTS = ROOT / "results"
 MODELS = ROOT.parent / "models"
 # GWP_ref in grams of CO2e. Deduced from the official leaderboard, where
 # 1 - impact score equals the GWP in grams on every row.
@@ -73,6 +72,14 @@ def accuracy_by_language(rows, predictions):
     return {lang: accuracy(*zip(*pairs[lang], strict=True)) for lang in sorted(pairs)}
 
 
+def language_summary(per_language):
+    """Every language weighs the same: the test mix may differ from ours."""
+    return {
+        "accuracy_macro_language": statistics.mean(per_language.values()),
+        "accuracy_worst_language": min(per_language.values()),
+    }
+
+
 def error_rates(rows, predictions):
     """Share of safe prompts flagged (false positives) and unsafe ones missed."""
 
@@ -105,7 +112,10 @@ def cross_validate(build, config, rows):
         "accuracy": statistics.mean(scores),
         "accuracy_std": statistics.stdev(scores),
         "accuracy_per_fold": scores,
-        "accuracy_per_language": accuracy_by_language(seen, predictions),
+        "accuracy_per_language": (
+            per_language := accuracy_by_language(seen, predictions)
+        ),
+        **language_summary(per_language),
         **error_rates(seen, predictions),
         "predict_seconds_per_1000": 1000 * seconds / len(seen),
     }
@@ -115,7 +125,10 @@ def evaluate_holdout(build, config, train, test):
     predictions, seconds = train_and_predict(build, config, train, test)
     return {
         "accuracy": accuracy(test, predictions),
-        "accuracy_per_language": accuracy_by_language(test, predictions),
+        "accuracy_per_language": (
+            per_language := accuracy_by_language(test, predictions)
+        ),
+        **language_summary(per_language),
         **error_rates(test, predictions),
         "predict_seconds_per_1000": 1000 * seconds / len(test),
     }
@@ -250,9 +263,13 @@ def main():
         ("holdout", "train on the 90 %%, score the 10 %% (finalists only)"),
     ):
         commands.add_parser(name, help=text).add_argument("recipe")
-    commands.add_parser(
-        "train", help="train on the 90 %% and save to models/"
-    ).add_argument("recipe")
+    train = commands.add_parser("train", help="train on the 90 %% and save to models/")
+    train.add_argument("recipe")
+    train.add_argument(
+        "--all",
+        action="store_true",
+        help="train on all of train.csv, holdout included, for the final submission",
+    )
     commands.add_parser("check", help="run my_eval.py like the evaluation does")
     commands.add_parser("leaderboard", help="rank the saved results")
     args = parser.parse_args()
@@ -276,7 +293,9 @@ def main():
     recipe, config = load_recipe(args.recipe)
     cv, holdout = load_rows()
     if args.command == "train":
-        directory = train_model(recipe, config, cv)
+        rows = cv + holdout if args.all else cv
+        directory = train_model(recipe, config, rows)
+        print(f"trained on {len(rows)} prompts")
         print(f"saved {directory.relative_to(ROOT.parent)}")
         return
     print(f"splits: seed {meta()['seed']}")

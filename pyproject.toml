@@ -36,6 +36,10 @@ notebook = [
     "torch>=2.15.0",
     "transformers>=5.26.0",
 ]
+synth = [
+    "opencc-python-reimplemented>=0.1.7",
+    "unidecode>=1.4.0",
+]
 
 [tool.ruff.lint]
 # pycodestyle, pyflakes, import sorting, bugbear, pyupgrade, simplify

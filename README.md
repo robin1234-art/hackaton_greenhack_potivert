@@ -119,7 +119,7 @@ uv run --group bench python -m benchmark.run train benchmark/recipes/<recipe>.py
 uv run --locked python my_eval.py
 ```
 
-`train` fits on the same 90 % as `holdout` and saves to `models/<name>/`.
+`train` fits on the same 90 % as `holdout` and saves to `models/<name>/`. For the final submission, once its `holdout` score is saved, `train --all` fits on all 25,000 prompts instead: after that, the holdout no longer measures this model.
 
 Then rehearse the evaluation:
 

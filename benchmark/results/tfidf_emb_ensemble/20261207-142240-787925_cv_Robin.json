@@ -1,0 +1,43 @@
+{
+  "kind": "cv",
+  "name": "tfidf_emb_ensemble",
+  "author": "Robin",
+  "date": "2026-12-07T14:22:40+01:00",
+  "recipe": "benchmark/recipes/tfidf_emb_ensemble.py",
+  "recipe_sha256": "8e646f1b9f5f009d534d57cbf2e4ce6c7a9a18541eb39f737b4919752b0d7697",
+  "config": {
+    "name": "tfidf_emb_ensemble",
+    "encoder": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "max_seq_length": 256,
+    "batch_size": 64,
+    "svc_C": 0.5,
+    "emb_C": 10.0,
+    "k": 15,
+    "stack_folds": 3,
+    "seed": 0
+  },
+  "git_commit": "2130563",
+  "git_dirty": true,
+  "splits_sha256": "0375054bed3ff987829ce874c4911c5f168d4df188a4209103b8854db38f1830",
+  "machine": "Darwin arm64",
+  "accuracy": 0.8699497863722803,
+  "accuracy_std": 0.0027091567270532513,
+  "accuracy_per_fold": [
+    0.8688888888888889,
+    0.866,
+    0.8731111111111111,
+    0.8701933763058457,
+    0.8715555555555555
+  ],
+  "accuracy_per_language": {
+    "de": 0.8064864864864865,
+    "en": 0.8879373075846627,
+    "es": 0.815677966101695,
+    "fr": 0.7941810344827587,
+    "it": 0.7975797579757976,
+    "nl": 0.7887931034482759
+  },
+  "false_positive_rate": 0.13707885145346252,
+  "false_negative_rate": 0.12302222222222223,
+  "predict_seconds_per_1000": 2.9670315514019014
+}
