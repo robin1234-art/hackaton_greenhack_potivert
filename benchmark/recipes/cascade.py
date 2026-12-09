@@ -42,7 +42,14 @@ CONFIG = {
     "name": "cascade",
     # Placeholders trained on v1: swap in the v2 models when they are ready.
     "small": {"recipe": "bert_lite", "model": "multilingual-e5-small-safety-final"},
-    "big": {"recipe": "mmbert_small_kd", "model": "mmbert_small_kd_256"},
+    # mmbert_lite runs the same weights as mmbert_small_kd without importing
+    # transformers. "config" overrides the recipe's CONFIG: this model was
+    # trained and evaluated on prompts cut at 256 tokens.
+    "big": {
+        "recipe": "mmbert_lite",
+        "model": "mmbert_small_kd_256",
+        "config": {"max_length": 256},
+    },
     # Send a prompt to the big model when |p_small - 0.5| < margin.
     # 0 never calls it; 0.5 sends every prompt.
     "margin": 0.2,
@@ -57,6 +64,7 @@ def _stage(stage):
     """Import a stage's recipe and its config, with the stage's model folder."""
     recipe = importlib.import_module(f"benchmark.recipes.{stage['recipe']}")
     config = copy.deepcopy(recipe.CONFIG)
+    config.update(stage.get("config", {}))
     config["name"] = stage["model"]
     return recipe, config
 
