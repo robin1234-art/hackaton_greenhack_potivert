@@ -17,6 +17,8 @@ bench = [
     "datasets>=5.2.0",
     "py3langid>=0.4.0",
     "pytest>=9.2.0",
+    "sacremoses>=0.2.0",
+    "sentencepiece>=0.2.3",
 ]
 lint = [
     "mypy>=2.4.1",
